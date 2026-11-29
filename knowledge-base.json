@@ -1,0 +1,17 @@
+{
+  "studio": {
+    "name": "OMNIAFORE Studio",
+    "entries": [
+      {
+        "topic": "Services",
+        "question": "What services does OMNIAFORE offer?",
+        "answer": "Website Development, Video Editing & Animation, Graphic Design & Visuals, Custom Software & Platforms, AI & Business Automation, and Full Digital Suite Consulting."
+      },
+      {
+        "topic": "Contact",
+        "question": "How can I contact OMNIAFORE?",
+        "answer": "Email omniafore@gmail.com or submit a brief via the portfolio. Typical response time is within 24 hours."
+      }
+    ]
+  }
+}

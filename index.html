@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>OMNIAFORE — Smart FAQ Chatbot</title>
+  <meta name="description" content="Multi-industry Smart FAQ Chatbot by OMNIAFORE with live Knowledge Base editor, Gemini AI proxy support, and instant offline semantic matching." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305070a'/%3E%3Cpolygon points='5.5,6 10.6,6 16,20.2 16,26.8' fill='%23ffffff'/%3E%3Cpolygon points='26.5,6 21.4,6 16,20.2 16,26.8' fill='%2360a5fa'/%3E%3Cpolygon points='9.4,12.2 22.6,12.2 21.5,15.1 10.5,15.1' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      background-color: #05070a;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: clip;
+    }
+    .font-editorial { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; }
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .btn-azure {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      box-shadow: 0 0 22px rgba(37, 99, 235, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .btn-azure:hover { filter: brightness(1.08); }
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-dot { animation: dotBounce 1.1s ease-in-out infinite; }
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 9999px; }
+
+    /* Light Mode */
+    html.light { color-scheme: light; }
+    html.light body { background-color: #f8fafc; color: #09090b; }
+    html.light .glass-panel {
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.1);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    html.light .text-white { color: #09090b !important; }
+    html.light .text-zinc-200 { color: #27272a !important; }
+    html.light .text-zinc-300 { color: #3f3f46 !important; }
+    html.light .text-zinc-400 { color: #52525b !important; }
+    html.light .bg-white\/\[0\.04\],
+    html.light .bg-white\/\[0\.05\],
+    html.light .bg-\[\#0a0e17\] { background-color: #f1f5f9 !important; }
+    html.light .border-white\/10,
+    html.light .border-white\/\[0\.08\] { border-color: rgba(15, 23, 42, 0.1) !important; }
+    html.light .btn-azure,
+    html.light .bg-blue-600 { color: #ffffff !important; }
+    html.light .user-bubble { color: #ffffff !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600/40 selection:text-white">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-white/[0.08] bg-[#05070a]/85 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-white/10 via-[#0a0e16] to-blue-600/30 border border-white/15 flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <polygon points="5.5,6 10.6,6 16,20.2 16,26.8" fill="#ffffff" />
+            <polygon points="26.5,6 21.4,6 16,20.2 16,26.8" fill="#60a5fa" />
+            <polygon points="9.4,12.2 22.6,12.2 21.5,15.1 10.5,15.1" fill="#ffffff" />
+          </svg>
+        </span>
+        <div class="leading-tight truncate">
+          <p class="text-sm font-semibold tracking-[0.2em] uppercase text-white">OMNIA<span class="text-blue-400">FORE</span></p>
+          <p class="text-[11px] text-zinc-400 truncate">Smart FAQ Chatbot Engine</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="engineStatusPill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-emerald-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Hybrid AI + Instant KB Ready
+        </span>
+        <button id="toggleKbBtn" type="button" class="lg:hidden px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-xs text-zinc-200 inline-flex items-center gap-1.5">
+          <i data-lucide="database" class="w-3.5 h-3.5 text-blue-400"></i>
+          Knowledge Base
+        </button>
+        <button id="themeBtn" type="button" aria-label="Toggle theme" class="w-9 h-9 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition">
+          <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Multi-Industry Switcher Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl sm:text-4xl font-medium tracking-tight text-white">
+          Instant answers for <span class="font-editorial text-3xl sm:text-5xl text-blue-400">any business</span>.
+        </h1>
+        <p class="mt-1.5 text-xs sm:text-sm text-zinc-400">
+          Switch industry presets below, test real questions, or add a custom FAQ live to see the chatbot learn instantly.
+        </p>
+      </div>
+
+      <div id="industrySwitcher" class="flex flex-wrap gap-2" role="tablist" aria-label="Select business demo">
+        <button type="button" data-biz="studio" class="biz-btn px-4 py-2 rounded-full text-xs font-medium bg-blue-600 text-white transition">OMNIAFORE Studio</button>
+        <button type="button" data-biz="school" class="biz-btn px-4 py-2 rounded-full text-xs font-medium bg-white/[0.05] border border-white/10 text-zinc-300 hover:text-white transition">School Admissions</button>
+        <button type="button" data-biz="store" class="biz-btn px-4 py-2 rounded-full text-xs font-medium bg-white/[0.05] border border-white/10 text-zinc-300 hover:text-white transition">Online Store</button>
+      </div>
+    </div>
+
+    <!-- 2-Column Studio Grid: Live Chat Console (7 cols) + Live Knowledge Base Editor (5 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Chat Console -->
+      <section class="lg:col-span-7 glass-panel rounded-3xl overflow-hidden flex flex-col h-[600px] sm:h-[640px]">
+        <!-- Active Bot Header -->
+        <div class="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3 bg-[#0a0e17]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-400/35 flex items-center justify-center text-blue-400 shrink-0">
+              <i data-lucide="bot" class="w-5 h-5"></i>
+            </span>
+            <div class="min-w-0">
+              <p id="botTitle" class="text-sm font-semibold text-white truncate">OMNIAFORE Assistant</p>
+              <p id="botSubtitle" class="text-[11px] text-emerald-400 truncate">Online · Grounded in live FAQ Knowledge Base</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="openLeadBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-[11px] text-zinc-300 hover:text-white transition">
+              Talk to Team
+            </button>
+            <button id="resetChatBtn" type="button" aria-label="Clear chat" class="p-2 rounded-full bg-white/[0.05] border border-white/10 text-zinc-400 hover:text-white transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Stream -->
+        <div id="chatMessages" class="chat-scroll flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+        <!-- Quick Prompts Strip -->
+        <div id="quickPrompts" class="px-5 py-2.5 border-t border-white/[0.06] flex items-center gap-2 overflow-x-auto"></div>
+
+        <!-- Chat Input Bar -->
+        <form id="chatForm" class="p-4 border-t border-white/[0.08] bg-[#0a0e17] flex items-center gap-2.5">
+          <input
+            id="chatInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Ask a question about services, pricing, timings..."
+            class="flex-1 px-4 py-2.5 rounded-full bg-white/[0.05] border border-white/10 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+          />
+          <button type="submit" class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white btn-azure inline-flex items-center gap-1.5 shrink-0">
+            Send
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- Live Knowledge Base Inspector & Custom Q&A Trainer -->
+      <aside id="kbPanel" class="hidden lg:flex lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 flex-col gap-5 h-[600px] sm:h-[640px]">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs uppercase tracking-[0.18em] text-blue-400 font-medium">Live Knowledge Base</p>
+            <h2 id="kbHeading" class="text-base font-semibold text-white mt-0.5">OMNIAFORE Studio FAQs</h2>
+          </div>
+          <span id="kbCountBadge" class="px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[11px] text-zinc-300">0 entries</span>
+        </div>
+
+        <!-- Add Custom FAQ Live Form -->
+        <form id="addFaqForm" class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5">
+          <p class="text-xs font-medium text-white flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-blue-400"></i>
+            Train Bot Live (Add a Custom FAQ)
+          </p>
+          <input id="newFaqQ" type="text" required placeholder="Question (e.g. Do you offer monthly maintenance?)" class="w-full px-3 py-2 rounded-xl bg-[#05070a]/60 border border-white/10 text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500" />
+          <textarea id="newFaqA" rows="2" required placeholder="Answer the chatbot should give..." class="w-full px-3 py-2 rounded-xl bg-[#05070a]/60 border border-white/10 text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+          <button type="submit" class="w-full py-2 rounded-full text-xs font-medium text-white btn-azure">
+            Add to Knowledge Base
+          </button>
+        </form>
+
+        <!-- Active Knowledge Base Entries List -->
+        <div id="kbList" class="chat-scroll flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // Optional: Connect lead handoff to your Google Apps Script URL when deployed
+    const GOOGLE_SHEETS_WEB_APP_URL = '';
+
+    const KNOWLEDGE_BASES = {
+      studio: {
+        name: 'OMNIAFORE Studio',
+        botTitle: 'OMNIAFORE Assistant',
+        welcome: "Hi! I'm the OMNIAFORE Smart FAQ Assistant. Ask me about our services, timelines, AI automations, or how to start a project.",
+        quickPrompts: ['What services do you offer?', 'How fast can you build a website?', 'Do you build WhatsApp & Voice AI?', 'How do I get a quote?'],
+        entries: [
+          {
+            topic: 'Services',
+            keywords: ['service', 'services', 'offer', 'build', 'do', 'capabilities', 'work'],
+            question: 'What services does OMNIAFORE offer?',
+            answer: 'OMNIAFORE offers six core services under one roof: Website Development, Video Editing & Animation, Graphic Design & Visuals, Custom Software & Platforms, AI & Business Automation (WhatsApp bots, voice agents, n8n/Make), and Full Digital Suite Consulting.'
+          },
+          {
+            topic: 'Turnaround & Sprints',
+            keywords: ['fast', 'time', 'timeline', 'long', 'days', 'weeks', 'sprint', 'launch', 'delivery'],
+            question: 'How fast can you launch a website or project?',
+            answer: 'Focused website sprints typically launch in 1 to 2 weeks. Larger custom software platforms or multi-system AI automations take 2 to 4 weeks, with visible progress shared every week.'
+          },
+          {
+            topic: 'AI & Automation',
+            keywords: ['ai', 'whatsapp', 'voice', 'chatbot', 'bot', 'automation', 'n8n', 'make', 'sheets', 'crm'],
+            question: 'Can you connect chatbots and forms to WhatsApp or Google Sheets?',
+            answer: 'Yes! We build autonomous AI Voice Assistants, website & WhatsApp FAQ chatbots, and n8n/Make workflows that log leads directly into Google Sheets or your CRM 24/7.'
+          },
+          {
+            topic: 'Pricing & Quotes',
+            keywords: ['price', 'pricing', 'cost', 'budget', 'quote', 'charge', 'fee', 'rates', 'expensive'],
+            question: 'How does pricing work?',
+            answer: 'Every project is scoped transparently around your goals—either as a fixed-price sprint for websites and automations or a monthly retainer for ongoing creative & tech support. Click "Talk to Team" above to request an exact estimate within 24 hours.'
+          },
+          {
+            topic: 'Contact & Support',
+            keywords: ['contact', 'email', 'reach', 'support', 'talk', 'human', 'team', 'call'],
+            question: 'How can I contact the OMNIAFORE team?',
+            answer: 'You can email us directly at omniafore@gmail.com or submit your brief right here via the "Talk to Team" button. Typical response time is within 24 hours.'
+          }
+        ]
+      },
+      school: {
+        name: 'School Admissions',
+        botTitle: 'Campus Admissions Desk',
+        welcome: "Welcome! I'm the School Admissions FAQ Assistant. Ask me about CBSE affiliation, classes offered, Senior Secondary streams, office timings, or the admission process.",
+        quickPrompts: ['Which classes are offered?', 'What streams are in Class 11 & 12?', 'What are the office timings?', 'How do I apply for admission?'],
+        entries: [
+          {
+            topic: 'Classes & Affiliation',
+            keywords: ['class', 'classes', 'nursery', 'cbse', 'affiliation', 'medium', 'english', 'board'],
+            question: 'Which classes and board are offered?',
+            answer: 'The school is a Co-Educational, English-medium CBSE-affiliated institution offering complete schooling from Foundation (Nursery–Class V) through Senior Secondary (Class XII).'
+          },
+          {
+            topic: 'Senior Secondary Streams',
+            keywords: ['stream', 'streams', 'science', 'commerce', 'humanities', 'arts', '11', '12', 'xi', 'xii'],
+            question: 'What streams are available in Classes XI and XII?',
+            answer: 'Senior Secondary students can choose from three CBSE pathways: Science (PCM/PCB), Commerce, and Humanities, supported by 6 dedicated laboratories.'
+          },
+          {
+            topic: 'Office Hours',
+            keywords: ['time', 'timing', 'timings', 'hours', 'open', 'sunday', 'saturday', 'visit'],
+            question: 'What are the school office timings?',
+            answer: 'The administrative and admissions office is open Monday through Saturday from 9:00 AM to 5:00 PM (closed on Sundays).'
+          },
+          {
+            topic: 'Admissions 2026-27',
+            keywords: ['admission', 'admissions', 'apply', 'fee', 'fees', 'enroll', 'documents', 'tc', 'transfer'],
+            question: 'How do parents apply for Session 2026–27?',
+            answer: 'Parents can submit an online admission enquiry, schedule a campus visit during office hours, and submit the student birth certificate or previous Transfer Certificate (TC) to confirm a seat.'
+          }
+        ]
+      },
+      store: {
+        name: 'Online Store',
+        botTitle: 'Store Support Assistant',
+        welcome: "Hey there! I'm your 24/7 Online Store FAQ Assistant. Ask me about shipping, returns, UPI/COD payments, or bulk orders.",
+        quickPrompts: ['How long does shipping take?', 'What is your return policy?', 'Do you accept COD and UPI?', 'How do I track my order?'],
+        entries: [
+          {
+            topic: 'Shipping & Delivery',
+            keywords: ['ship', 'shipping', 'delivery', 'deliver', 'days', 'fast', 'express', 'arrive'],
+            question: 'How long does delivery take?',
+            answer: 'Orders dispatch within 24 hours. Metro cities receive delivery in 2–4 business days, and other locations across India in 4–6 business days with live SMS/WhatsApp tracking.'
+          },
+          {
+            topic: 'Returns & Exchanges',
+            keywords: ['return', 'returns', 'exchange', 'refund', 'damaged', 'size', 'replace'],
+            question: 'What is your return and exchange policy?',
+            answer: 'We offer hassle-free 7-day returns and free size exchanges on unused items with original tags. Refunds are processed to your original payment method within 3–5 business days.'
+          },
+          {
+            topic: 'Payments',
+            keywords: ['pay', 'payment', 'cod', 'cash', 'upi', 'card', 'razorpay', 'gpay'],
+            question: 'What payment methods are accepted?',
+            answer: 'We accept UPI (GPay, PhonePe, Paytm), Credit/Debit Cards, Net Banking, and Cash on Delivery (COD) across serviceable pin codes.'
+          },
+          {
+            topic: 'Order Tracking',
+            keywords: ['track', 'tracking', 'order', 'status', 'where', 'package'],
+            question: 'How can I track my order?',
+            answer: 'As soon as your order ships, you receive a live tracking link via WhatsApp and email. You can also tap "Talk to Team" above with your Order ID for instant assistance.'
+          }
+        ]
+      }
+    };
+
+    let activeBiz = 'studio';
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    // Fast Client-Side Semantic/Keyword Scorer (Zero-Downtime Fallback)
+    function findBestLocalMatch(query, entries) {
+      const tokens = query.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 1);
+      let best = null;
+      let bestScore = 0;
+
+      entries.forEach((item) => {
+        const haystack = (item.question + ' ' + item.topic + ' ' + item.answer).toLowerCase();
+        const kwSet = new Set((item.keywords || []).map((k) => k.toLowerCase()));
+        let score = 0;
+        tokens.forEach((t) => {
+          if (kwSet.has(t)) score += 3.5;
+          else if (item.question.toLowerCase().includes(t)) score += 2.2;
+          else if (haystack.includes(t)) score += 1.0;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          best = item;
+        }
+      });
+
+      return bestScore >= 1.5 ? best : null;
+    }
+
+    function appendMessage(role, htmlContent, metaBadge) {
+      const stream = document.getElementById('chatMessages');
+      const wrap = document.createElement('div');
+      wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      if (role === 'user') {
+        wrap.innerHTML = `<div class="user-bubble max-w-[82%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-blue-600 text-white text-sm leading-relaxed">${escapeHtml(htmlContent)}</div>`;
+      } else {
+        wrap.innerHTML = `
+          <div class="max-w-[88%] space-y-1.5">
+            <div class="px-4 py-3 rounded-2xl rounded-bl-sm bg-white/[0.05] border border-white/10 text-sm text-zinc-200 leading-relaxed">${htmlContent}</div>
+            ${metaBadge ? `<p class="text-[10px] text-zinc-500 pl-1">${metaBadge}</p>` : ''}
+          </div>
+        `;
+      }
+      stream.appendChild(wrap);
+      stream.scrollTop = stream.scrollHeight;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function showTyping() {
+      const stream = document.getElementById('chatMessages');
+      const el = document.createElement('div');
+      el.id = 'typingIndicator';
+      el.className = 'flex justify-start';
+      el.innerHTML = `
+        <div class="px-4 py-3 rounded-2xl rounded-bl-sm bg-white/[0.05] border border-white/10 flex items-center gap-1.5">
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-blue-400" style="animation-delay:0s"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-blue-400" style="animation-delay:0.15s"></span>
+          <span class="typing-dot w-1.5 h-1.5 rounded-full bg-blue-400" style="animation-delay:0.3s"></span>
+        </div>
+      `;
+      stream.appendChild(el);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    function appendLeadCard() {
+      const stream = document.getElementById('chatMessages');
+      const card = document.createElement('div');
+      card.className = 'max-w-[92%] p-4 rounded-2xl bg-blue-600/10 border border-blue-500/30 space-y-3';
+      card.innerHTML = `
+        <p class="text-xs font-semibold text-white">Request a Callback / Custom Quote</p>
+        <form class="lead-inline-form space-y-2.5">
+          <input type="text" required placeholder="Your Name" class="lead-name w-full px-3 py-2 rounded-xl bg-[#05070a]/70 border border-white/15 text-base sm:text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-blue-400" />
+          <input type="text" required placeholder="Email or WhatsApp Number" class="lead-contact w-full px-3 py-2 rounded-xl bg-[#05070a]/70 border border-white/15 text-base sm:text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-blue-400" />
+          <button type="submit" class="w-full py-2 rounded-full text-xs font-medium text-white btn-azure">Send to Team</button>
+        </form>
+      `;
+      stream.appendChild(card);
+      stream.scrollTop = stream.scrollHeight;
+
+      card.querySelector('.lead-inline-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = card.querySelector('.lead-name').value.trim();
+        const contact = card.querySelector('.lead-contact').value.trim();
+        if (GOOGLE_SHEETS_WEB_APP_URL && GOOGLE_SHEETS_WEB_APP_URL.startsWith('https://')) {
+          try {
+            await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: new URLSearchParams({ timestamp: new Date().toISOString(), service: KNOWLEDGE_BASES[activeBiz].name + ' Chatbot Lead', name, email: contact, brief: 'Requested callback via Smart FAQ Chatbot' })
+            });
+          } catch (err) {}
+        }
+        card.innerHTML = `<p class="text-xs text-emerald-400 font-medium">Thanks, ${escapeHtml(name)}! Our team received your contact (${escapeHtml(contact)}) and will reach out shortly.</p>`;
+      });
+    }
+
+    async function handleUserQuestion(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      appendMessage('user', clean);
+      showTyping();
+
+      const kb = KNOWLEDGE_BASES[activeBiz];
+      let replyText = '';
+      let badge = '';
+
+      // 1. If hosted on Vercel/HTTPS with /api/chat deployed, try Gemini AI Proxy first
+      if (window.location.protocol.startsWith('http') && !window.location.hostname.endsWith('github.io')) {
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: clean, businessName: kb.name, entries: kb.entries })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.answer) {
+              replyText = escapeHtml(data.answer);
+              badge = 'Powered by Gemini AI · Grounded in Knowledge Base';
+            }
+          }
+        } catch (err) {}
+      }
+
+      // 2. Seamless built-in smart matcher fallback (always works 24/7 with $0 cost)
+      if (!replyText) {
+        await new Promise((r) => setTimeout(r, 380));
+        const match = findBestLocalMatch(clean, kb.entries);
+        if (match) {
+          replyText = escapeHtml(match.answer);
+          badge = `Instant Match · Topic: ${escapeHtml(match.topic)}`;
+        } else {
+          replyText = `I couldn't find an exact match in the <strong>${escapeHtml(kb.name)}</strong> FAQ yet. You can add this Q&amp;A live in the Knowledge Base panel—or leave your contact below and our team will help right away.`;
+          badge = 'Smart Handoff · Human Support Available';
+          hideTyping();
+          appendMessage('bot', replyText, badge);
+          appendLeadCard();
+          return;
+        }
+      }
+
+      hideTyping();
+      appendMessage('bot', replyText, badge);
+    }
+
+    function renderKnowledgeBase() {
+      const kb = KNOWLEDGE_BASES[activeBiz];
+      document.getElementById('kbHeading').textContent = kb.name + ' FAQs';
+      document.getElementById('kbCountBadge').textContent = kb.entries.length + ' entries';
+      const list = document.getElementById('kbList');
+      list.innerHTML = kb.entries.map((item) => `
+        <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-wider text-blue-400 font-medium">${escapeHtml(item.topic)}</span>
+          </div>
+          <p class="mt-1 text-xs font-medium text-white">${escapeHtml(item.question)}</p>
+          <p class="mt-1 text-[11px] text-zinc-400 leading-relaxed">${escapeHtml(item.answer)}</p>
+        </div>
+      `).join('');
+    }
+
+    function loadBusinessPreset(key) {
+      activeBiz = key;
+      const kb = KNOWLEDGE_BASES[key];
+      document.getElementById('botTitle').textContent = kb.botTitle;
+      document.getElementById('botSubtitle').textContent = `Online · ${kb.name} Knowledge Base`;
+
+      document.querySelectorAll('.biz-btn').forEach((btn) => {
+        const active = btn.dataset.biz === key;
+        btn.className = active
+          ? 'biz-btn px-4 py-2 rounded-full text-xs font-medium bg-blue-600 text-white transition'
+          : 'biz-btn px-4 py-2 rounded-full text-xs font-medium bg-white/[0.05] border border-white/10 text-zinc-300 hover:text-white transition';
+      });
+
+      document.getElementById('chatMessages').innerHTML = '';
+      appendMessage('bot', escapeHtml(kb.welcome), 'Ready · Ask anything or tap a prompt below');
+
+      const qp = document.getElementById('quickPrompts');
+      qp.innerHTML = kb.quickPrompts.map((q) => `
+        <button type="button" data-quick-q="${escapeHtml(q)}" class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-[11px] text-zinc-300 hover:text-white hover:border-blue-400/50 transition whitespace-nowrap">
+          ${escapeHtml(q)}
+        </button>
+      `).join('');
+
+      renderKnowledgeBase();
+    }
+
+    // Event Listeners
+    document.getElementById('industrySwitcher').addEventListener('click', (e) => {
+      const btn = e.target.closest('.biz-btn');
+      if (btn) loadBusinessPreset(btn.dataset.biz);
+    });
+
+    document.getElementById('quickPrompts').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-quick-q]');
+      if (btn) handleUserQuestion(btn.dataset.quickQ);
+    });
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const val = input.value;
+      input.value = '';
+      handleUserQuestion(val);
+    });
+
+    document.getElementById('resetChatBtn').addEventListener('click', () => loadBusinessPreset(activeBiz));
+    document.getElementById('openLeadBtn').addEventListener('click', () => appendLeadCard());
+
+    document.getElementById('addFaqForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('newFaqQ').value.trim();
+      const a = document.getElementById('newFaqA').value.trim();
+      if (!q || !a) return;
+      const keywords = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+      KNOWLEDGE_BASES[activeBiz].entries.unshift({ topic: 'Custom FAQ', keywords, question: q, answer: a });
+      document.getElementById('addFaqForm').reset();
+      renderKnowledgeBase();
+      appendMessage('bot', `Learned! Try asking me: <strong>"${escapeHtml(q)}"</strong>`, 'Knowledge Base Updated Live');
+    });
+
+    document.getElementById('toggleKbBtn').addEventListener('click', () => {
+      const kb = document.getElementById('kbPanel');
+      kb.classList.toggle('hidden');
+      kb.classList.toggle('flex');
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const isLight = document.documentElement.classList.toggle('light');
+      document.getElementById('themeIcon').setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+      if (window.lucide) window.lucide.createIcons();
+    });
+
+    loadBusinessPreset('studio');
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
