@@ -8,7 +8,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/Gemini_3.5_Flash--Lite-2563EB?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini 3.5 Flash-Lite" />
-  <img src="https://img.shields.io/badge/Vercel_Serverless-05070A?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel Serverless" />
+  <img src="https://img.shields.io/badge/Cloudflare_Pages-F38020?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="Vercel Serverless" />
   <img src="https://img.shields.io/badge/Zero--Downtime_Fallback-059669?style=for-the-badge" alt="Zero-Downtime Fallback" />
   <img src="https://img.shields.io/badge/Light_%26_Dark_Mode-05070A?style=for-the-badge" alt="Light and Dark Mode" />
 </p>
@@ -59,36 +59,23 @@
 ```text
 ai-faq-chatbot/
 ├── index.html            # Complete frontend app (chat console, KB trainer, hybrid engine)
-├── api/
-│   └── chat.js           # Vercel Serverless Function (Gemini 3.5 Flash-Lite proxy)
+├── functions/
+│   └── api/
+│       └── chat.js       # Cloudflare Pages Function (Gemini 3.5 Flash-Lite proxy)
 ├── assets/
 │   └── banner.svg        # Repository hero banner
 ├── knowledge-base.json   # Editable FAQ dataset template
-├── vercel.json           # Clean URLs configuration
 └── README.md
 ```
 
 ---
 
-### Environment Variables (Vercel)
+### Environment Variables (Cloudflare Pages)
 
 | Variable | Required | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | Yes *(for AI mode)* | — | Google AI Studio API key (kept 100% server-side) |
 | `GEMINI_MODEL` | Optional | `gemini-3.5-flash-lite` | Override with `gemini-3.8-flash` for deeper reasoning |
-
----
-
-### Quick Deployment
-
-#### Option 1 — Vercel (Full Gemini AI Mode · Recommended)
-1. Push this repository to `https://github.com/Omniafore/ai-faq-chatbot`.
-2. Import the repo at [vercel.com/new](https://vercel.com/new).
-3. Add `GEMINI_API_KEY` under **Project Settings → Environment Variables** and click **Deploy**.
-
-#### Option 2 — GitHub Pages (Zero-API Instant Mode)
-1. Open **Settings → Pages** in this repository and deploy from `main` / `/ (root)`.
-2. The chatbot runs immediately using its built-in client-side matcher with zero server cost.
 
 ---
 
